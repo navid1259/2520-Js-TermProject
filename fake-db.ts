@@ -1,5 +1,6 @@
-// @ts-nocheck
-const users = {
+
+import { TComment, TPost, TUser, TVote, TPublicUser, TDecoratedPost, TDecoratedComment, TPostChanges } from "./types"
+const users: Record<number, TUser> = {
   1: {
     id: 1,
     uname: "alice",
@@ -22,7 +23,7 @@ const users = {
   },
 };
 
-const posts = {
+const posts: Record<number, TPost> = {
   101: {
     id: 101,
     title: "Mochido opens its new location in Coquitlam this week",
@@ -45,7 +46,7 @@ const posts = {
   },
 };
 
-const comments = {
+const comments: Record<number, TComment> = {
   9001: {
     id: 9001,
     post_id: 102,
@@ -55,7 +56,7 @@ const comments = {
   },
 };
 
-const votes = [
+const votes: TVote[] = [
   { user_id: 2, post_id: 101, value: +1 },
   { user_id: 3, post_id: 101, value: +1 },
   { user_id: 4, post_id: 101, value: +1 },
@@ -71,98 +72,162 @@ function debug() {
   console.log("==== DB DEBUGING ====");
 }
 
-function getUser(id) {
+function getUser(id: number): TUser | undefined {
   return users[id];
 }
 
-function getUserByUsername(uname: any) {
-  return getUser(
-    Object.values(users).filter((user) => user.uname === uname)[0].id
-  );
+function getUserByUsername(uname: string): TUser | undefined {
+      return Object.values(users).find((user) => user.uname === uname)
 }
 
-function getVotesForPost(post_id) {
+function getVotesForPost(post_id: number): TVote[]{
   return votes.filter((vote) => vote.post_id === post_id);
 }
 
-function decoratePost(post) {
-  post = {
+function getPublicUser(id: number): TPublicUser{
+  const user = getUser(id);
+  if (! user){
+    throw new Error("User is not available")
+  }
+  return {id: user.id, uname: user.uname}
+}
+
+function decoratePost(post: TPost): TDecoratedPost {
+  return {
     ...post,
-    creator: users[post.creator],
+    creator: getPublicUser(post.creator),
     votes: getVotesForPost(post.id),
     comments: Object.values(comments)
       .filter((comment) => comment.post_id === post.id)
-      .map((comment) => ({ ...comment, creator: users[comment.creator] })),
+      .map((comment) => ({
+        ...comment,
+        creator: getPublicUser(comment.creator),
+      })),
   };
-  return post;
 }
 
 /**
  * @param {*} n how many posts to get, defaults to 5
  * @param {*} sub which sub to fetch, defaults to all subs
  */
-function getPosts(n = 5, sub = undefined) {
+function getPosts(n:number = 5, sub?:string): TDecoratedPost [] {
   let allPosts = Object.values(posts);
   if (sub) {
     allPosts = allPosts.filter((post) => post.subgroup === sub);
   }
   allPosts.sort((a, b) => b.timestamp - a.timestamp);
-  return allPosts.slice(0, n);
+  return allPosts.slice(0,n).map(decoratePost);
 }
 
-function getPost(id) {
-  return decoratePost(posts[id]);
+function getPost(id: number): TDecoratedPost| undefined {
+  const post = posts[id];
+  if (! post){
+    return undefined;
+  }
+  return decoratePost(post);
 }
+let nextPostId = Math.max(0, ...Object.keys(posts).map(Number)) + 1;
 
-function addPost(title, link, creator, description, subgroup) {
-  let id = Math.max(...Object.keys(posts).map(Number)) + 1;
-  let post = {
+function addPost(
+  title: string,
+  link: string,
+  creator: number,
+  description: string,
+  subgroup: string
+): TPost {
+  const id = nextPostId++;
+
+  const post: TPost = {
     id,
     title,
     link,
     description,
-    creator: Number(creator),
+    creator,
     subgroup,
     timestamp: Date.now(),
   };
+
   posts[id] = post;
   return post;
 }
 
-function editPost(post_id, changes = {}) {
+function editPost(post_id: number, changes:TPostChanges = {}): TPost | undefined {
   let post = posts[post_id];
-  if (changes.title) {
+
+  if (!post) {
+    return undefined;
+  }
+
+  if (changes.title !== undefined) {
     post.title = changes.title;
   }
-  if (changes.link) {
+
+  if (changes.link !== undefined) {
     post.link = changes.link;
   }
-  if (changes.description) {
+
+  if (changes.description !== undefined) {
     post.description = changes.description;
   }
-  if (changes.subgroup) {
+
+  if (changes.subgroup !== undefined) {
     post.subgroup = changes.subgroup;
   }
+
+  return post;
 }
 
-function deletePost(post_id) {
+function deletePost(post_id:number): boolean {
+  if (! posts[post_id]){
+    return false;
+  }
+  // Delete associated comments
+  for (const comment of Object.values(comments)) {
+    if (comment.post_id === post_id) {
+      delete comments[comment.id];
+    }
+  }
+    // Delete associated votes
+  for (let i = votes.length - 1; i >= 0; i--) {
+    if (votes[i].post_id === post_id) {
+      votes.splice(i, 1);
+    }
+  }
+    // Delete the post
   delete posts[post_id];
+
+  return true;
 }
 
-function getSubs() {
-  return Array.from(new Set(Object.values(posts).map((post) => post.subgroup)));
+function getSubs(): string[] {
+  return Array.from(
+    new Set(Object.values(posts).map((post) => post.subgroup))
+  ).sort();
 }
 
-function addComment(post_id, creator, description) {
-  let id = Math.max(...Object.keys(comments).map(Number)) + 1;
-  let comment = {
+let nextCommentId = Math.max(0, ...Object.keys(comments).map(Number)) + 1;
+
+function addComment(
+  post_id: number,
+  creator: number,
+  description: string
+): TComment | undefined {
+  if (!posts[post_id] || !users[creator]) {
+    return undefined;
+  }
+
+  const id = nextCommentId++;
+
+  const comment: TComment = {
     id,
-    post_id: Number(post_id),
-    creator: Number(creator),
+    post_id,
+    creator,
     description,
     timestamp: Date.now(),
   };
+
   comments[id] = comment;
+
   return comment;
 }
 
