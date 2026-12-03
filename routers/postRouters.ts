@@ -248,8 +248,46 @@ router.get("/deleteconfirm/:postid", ensureAuthenticated, async (req, res) => {
   res.render('deleteConfirm', {post, user})
 });
 
+
 router.post("/delete/:postid", ensureAuthenticated, async (req, res) => {
   // ⭐ TODO
+  const post_id = Number(req.params.postid);
+
+  if (!Number.isInteger(post_id) || post_id <=0){
+    res.status(400).send("Invalid Post ID");
+    return;
+  }
+  const user = await req.user
+  if (! user){
+    res.redirect("/auth/login");
+    return;
+  }
+  const post = await database.getPost(post_id);
+  if (! post){
+    res.status(404).send("Page Not Found")
+    return;
+  }
+  if (post.creator.id !== user.id){
+    res.status(403).send("Not owner");
+    return;
+  }
+  const action = req.body.action;
+  if (action === "cancel"){
+    res.redirect(`/posts/show/${post_id}`);
+    return;
+  } else if(action === "delete"){
+    const deleted= await database.deletePost(post_id);
+    console.log("Deletion result:", deleted);
+    if (deleted){
+      res.redirect(`/subs/show/${encodeURIComponent(post.subgroup)}`);
+      return;
+    }else if (! deleted){
+      res.status(404).send("Not Found")
+      return;}
+  }else{
+    res.status(400).send("Invalid action");
+    return;
+  }
 });
 
 router.post(

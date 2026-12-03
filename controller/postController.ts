@@ -24,6 +24,10 @@ async function editPost(post_id: number, changes: TPostChanges) {
   return updatedPost;
 }
 
+async function deletePost(post_id:number) {
+ const deleted = db.deletePost(post_id);
+ return deleted; 
+}
 
-export { getPosts, getPost, getSubs, addPost , editPost};
+export { getPosts, getPost, getSubs, addPost , editPost, deletePost};
 
