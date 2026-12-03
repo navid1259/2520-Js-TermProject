@@ -29,5 +29,10 @@ async function deletePost(post_id:number) {
  return deleted; 
 }
 
-export { getPosts, getPost, getSubs, addPost , editPost, deletePost};
+async function addComment(post_id:number, creator: number, description: string) {
+  const commented = db.addComment(post_id, creator, description);
+  return commented
+}
+
+export { getPosts, getPost, getSubs, addPost , editPost, deletePost, addComment};
 
