@@ -28,6 +28,7 @@
         <p><%= post.subgroup%></p>
         <%if (user && post.creator.id=== user.id){%>
             <a href="/posts/edit/<%=post.id%>" role="button"> Edit Post</a>
+            <a href="/posts/deleteconfirm/<%=post.id%>" role="button">Delete Post</a>
         <%}%>
       </div>
       <div>

@@ -82,7 +82,7 @@ router.get("/show/:postid", async (req, res) => {
   const user = await req.user
   if (! post){
     res.status(404).send("Page Not Found")
-    return
+    return;
   }
   res.render("individualPost",{post, user});
 });
@@ -220,8 +220,32 @@ router.post("/edit/:postid", ensureAuthenticated, async (req, res) => {
   res.redirect(`/posts/show/${updatedPost.id}`);
 });
 
+//Delete confirmation
 router.get("/deleteconfirm/:postid", ensureAuthenticated, async (req, res) => {
   // ⭐ TODO
+  const post_id = Number(req.params.postid);
+
+  if (!Number.isInteger(post_id) || post_id <=0){
+    res.status(400).send("Invalid Post ID");
+    return;
+  }
+  const user = await req.user
+  if (! user){
+    res.redirect("/auth/login");
+    return;
+  }
+  const post = await database.getPost(post_id);
+  if (! post){
+    res.status(404).send("Page Not Found")
+    return;
+  }
+
+  if (post.creator.id !== user.id){
+    res.status(403).send("Not owner");
+    return;
+  }
+
+  res.render('deleteConfirm', {post, user})
 });
 
 router.post("/delete/:postid", ensureAuthenticated, async (req, res) => {
