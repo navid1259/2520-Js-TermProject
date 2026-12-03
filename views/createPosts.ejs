@@ -17,7 +17,20 @@
         <h1>Create Post</h1>
         <a role="button" href="/posts">Home</a>
       </div>
-      <p>Implement this yourself. It comes from createPost.ejs</p>
+      <div>
+      <form method="post" action="/posts/create">
+        <label for="title">Title*</label><br>
+        <input type="text" id="title" name="title" placeholder="Enter Post Title" required>
+        <label for="link" > Link</label><br>
+        <input type="url" id="link" name="link" placeholder="https://example.com">
+        <label for="description"> Description</label><br>
+        <textarea id="description" name="description"></textarea>
+        <label for="subgroup"> Subgroup*</label><br>
+        <input type="text" id="subgroup" name="subgroup" placeholder="Enter Subgroup Name" required>
+        <input type="submit" value="Submit">
+      </form>
+      </div>
+      
     </main>
   </body>
 </html>

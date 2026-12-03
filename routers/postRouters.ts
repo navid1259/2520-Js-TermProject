@@ -16,6 +16,62 @@ router.get("/create", ensureAuthenticated, (req, res) => {
 
 router.post("/create", ensureAuthenticated, async (req, res) => {
   // ⭐ TODO
+  const {title, link, description, subgroup} = req.body;
+  const user = await req.user;
+
+
+  if (! user){
+    res.redirect("/auth/login");
+    return;
+  }
+  if(
+    typeof title !== "string" ||
+    typeof link !== "string" ||
+    typeof description !== "string" ||
+    typeof subgroup !== "string"
+  ){
+    res.status(400).send("Invalid input data");
+    return;
+  }
+  // Remove unnecessary whitespace
+  const cleanTitle = title.trim();
+  const cleanLink = link.trim();
+  const cleanDescription = description.trim();
+  const cleanSubgroup = subgroup.trim();
+
+  if (! cleanTitle){
+    res.status(400).send("Title is Required");
+    return;
+  }
+   // Validate subgroup
+  if (!cleanSubgroup) {
+    res.status(400).send("Subgroup is required");
+    return;
+  }
+
+  // Validate link and description
+  if (!cleanLink && !cleanDescription) {
+    res.status(400).send("A link or description is required");
+    return;
+  }
+
+    // Validate URL if provided
+  if (cleanLink) {
+    try {
+      const url = new URL(cleanLink);
+
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        res.status(400).send("Invalid URL protocol");
+        return;
+      }
+    } catch {
+      res.status(400).send("Invalid URL");
+      return;
+    }
+  }
+
+  const post = await database.addPost(cleanTitle, cleanLink, user.id, cleanDescription, cleanSubgroup);
+  res.redirect(`/posts/show/${post.id}`)
 });
 
 router.get("/show/:postid", async (req, res) => {

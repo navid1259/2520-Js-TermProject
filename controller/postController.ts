@@ -13,6 +13,11 @@ async function getSubs() {
     return db.getSubs()
 }
 
+async function addPost(title:string, link: string, creator: number, description: string, subgroup: string ) {
+  const addPost = db.addPost(title, link, creator, description, subgroup);
+  return addPost
+}
 
-export { getPosts, getPost, getSubs };
+
+export { getPosts, getPost, getSubs, addPost };
 
