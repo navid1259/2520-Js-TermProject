@@ -18,7 +18,14 @@
         <a role="button" href="/posts">Home</a>
       </div>
       <div>
-        <p>Implement this page yourself. It is from subs.ejs</p>
+        <% if(subs.length === 0){%>
+          <p>No Subgroups Found</p>
+        <%}else {%>
+        <% subs.forEach((sub)=>{%>
+            <p><a href="/subs/show/<%= encodeURIComponent(sub) %>"><%= sub %></a></p>
+        <%})%>
+        <%}%>
+
       </div>
     </main>
   </body>

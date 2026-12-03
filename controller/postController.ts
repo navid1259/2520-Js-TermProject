@@ -8,4 +8,11 @@ async function getPosts(n = 5, sub = undefined) {
 async function getPost(id:number) {
   return db.getPost(id) 
 }
-export { getPosts, getPost };
+
+async function getSubs() {
+    return db.getSubs()
+}
+
+
+export { getPosts, getPost, getSubs };
+

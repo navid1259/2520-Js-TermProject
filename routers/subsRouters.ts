@@ -4,8 +4,8 @@ import * as database from "../controller/postController";
 const router = express.Router();
 
 router.get("/list", async (req, res) => {
-  // ⭐ TODO
-  res.render("subs");
+  const subs = await database.getSubs()
+  res.render("subs", {subs});
 });
 
 router.get("/show/:subname", async (req, res) => {
