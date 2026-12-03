@@ -19,8 +19,14 @@ router.post("/create", ensureAuthenticated, async (req, res) => {
 });
 
 router.get("/show/:postid", async (req, res) => {
-  // ⭐ TODO
-  res.render("individualPost");
+  const post_id = Number(req.params.postid)
+  const post= await database.getPost(post_id)
+  const user = await req.user
+  if (! post){
+    res.status(404).send("Page Not Found")
+    return
+  }
+  res.render("individualPost",{post, user});
 });
 
 router.get("/edit/:postid", ensureAuthenticated, async (req, res) => {
