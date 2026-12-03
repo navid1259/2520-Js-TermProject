@@ -1,4 +1,5 @@
 import * as db from "../fake-db";
+import { TPostChanges } from "../types";
 
 // Make calls to your db from this file!
 async function getPosts(n = 5, sub?:string ) {
@@ -18,6 +19,11 @@ async function addPost(title:string, link: string, creator: number, description:
   return addPost
 }
 
+async function editPost(post_id: number, changes: TPostChanges) {
+  const updatedPost = db.editPost(post_id, changes);
+  return updatedPost;
+}
 
-export { getPosts, getPost, getSubs, addPost };
+
+export { getPosts, getPost, getSubs, addPost , editPost};
 
