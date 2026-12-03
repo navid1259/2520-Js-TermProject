@@ -14,6 +14,8 @@ router.get("/create", ensureAuthenticated, (req, res) => {
   res.render("createPosts");
 });
 
+
+
 router.post("/create", ensureAuthenticated, async (req, res) => {
   // ⭐ TODO
   const {title, link, description, subgroup} = req.body;
@@ -87,6 +89,28 @@ router.get("/show/:postid", async (req, res) => {
 
 router.get("/edit/:postid", ensureAuthenticated, async (req, res) => {
   // ⭐ TODO
+  const post_id = Number(req.params.postid);
+    // Validate post ID
+  if (!Number.isInteger(post_id) || post_id <= 0) {
+    res.status(400).send("Invalid Post ID");
+    return;
+  }
+  const post = await database.getPost(post_id);
+  const user = await req.user;
+  
+  if(!user){
+    res.redirect("/auth/login");
+    return;
+  }
+
+  if (! post){
+    res.status(404).send("Post Not Found");
+    return;
+  }
+  if (post.creator.id !== user.id){
+    res.status(403).send("You are not authorized to edit this post");
+  }
+  res.render("editPost", {post, user});
 });
 
 router.post("/edit/:postid", ensureAuthenticated, async (req, res) => {

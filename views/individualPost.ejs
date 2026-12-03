@@ -26,6 +26,9 @@
         <%}%>
         <p>Posted At: <%= new Date(post.timestamp).toLocaleString()%></p>
         <p><%= post.subgroup%></p>
+        <%if (user && post.creator.id=== user.id){%>
+            <a href="/posts/edit/<%=post.id%>" role="button"> Edit Post</a>
+        <%}%>
       </div>
       <div>
         <h3>Comments</h3>
