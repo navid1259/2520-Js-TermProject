@@ -18,7 +18,20 @@
         <a role="button" href="/posts">Home</a>
       </div>
       <div>
-        <p>Implement this page yourself. It is from sub.ejs</p>
+        <h3><%=subName%></h3>
+          <% if(posts.length === 0){%>
+            <p>Post Has Not Been Found</p>
+        <%}else {%>
+          <% posts.forEach((post)=>{%>
+        <p>
+          <a href="/posts/show/<%=post.id%>"> <%=post.title%></a>
+        </p>
+        <p>Posted by <%=post.creator.uname%></p>
+        <p><%=post.description%></p>
+        <p>Posted Time:<%= new Date(post.timestamp).toLocaleString()%></p>
+        <%})%>
+        <%}%>
+        <a href="/subs/list"> Back to list</a>
       </div>
     </main>
   </body>
