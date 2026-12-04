@@ -18,7 +18,7 @@ router.get("/create", ensureAuthenticated, (req, res) => {
 
 
 router.post("/create", ensureAuthenticated, async (req, res) => {
-  // ⭐ TODO
+
   const { title, link, description, subgroup } = req.body;
   const user = await req.user;
 
@@ -91,7 +91,7 @@ router.get("/show/:postid", async (req, res) => {
 
 //Edit Post
 router.get("/edit/:postid", ensureAuthenticated, async (req, res) => {
-  // ⭐ TODO
+
   const post_id = Number(req.params.postid);
   // Validate post ID
   if (!Number.isInteger(post_id) || post_id <= 0) {
@@ -223,7 +223,7 @@ router.post("/edit/:postid", ensureAuthenticated, async (req, res) => {
 
 //Delete confirmation
 router.get("/deleteconfirm/:postid", ensureAuthenticated, async (req, res) => {
-  // ⭐ TODO
+
   const post_id = Number(req.params.postid);
 
   if (!Number.isInteger(post_id) || post_id <= 0) {
@@ -251,7 +251,7 @@ router.get("/deleteconfirm/:postid", ensureAuthenticated, async (req, res) => {
 
 
 router.post("/delete/:postid", ensureAuthenticated, async (req, res) => {
-  // ⭐ TODO
+
   const post_id = Number(req.params.postid);
 
   if (!Number.isInteger(post_id) || post_id <= 0) {
@@ -296,7 +296,7 @@ router.post(
   "/comment-create/:postid",
   ensureAuthenticated,
   async (req, res) => {
-    // ⭐ TODO
+
     const post_id = Number(req.params.postid);
 
     if (!Number.isInteger(post_id) || post_id <= 0) {

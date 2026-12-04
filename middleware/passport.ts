@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-// ⭐ TODO: Passport Types
+
 const localLogin = new LocalStrategy(
   {
     usernameField: "uname",
@@ -29,13 +29,13 @@ const localLogin = new LocalStrategy(
   }
 );
 
-// ⭐ TODO: Passport Types
+
 passport.serializeUser(function (user, done ) {
   console.log("serialize: " + user.id);
   done(null, user.id);
 });
 
-// ⭐ TODO: Passport Types
+
 passport.deserializeUser<number>(async function (id, done) {
   try {
     const user = await getUserById(id);
